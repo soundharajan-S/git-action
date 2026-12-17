@@ -1,6 +1,5 @@
-name: CI/CD Deploy
+name: Node.js CI/CD to Render
 
-# Main branch la push pannina odane odum
 on:
   push:
     branches: [ main ]
@@ -8,33 +7,19 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    
     steps:
-      # 1. Code ah edukkum
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 2. Node setup pannum
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      # 3. Package install pannum
-      - name: Install Dependencies
-        run: npm ci
+      - name: Install & Test
+        run: |
+          npm ci
+          npm test
 
-      # 4. Test odum - fail aana deploy aagathu
-      - name: Run Tests
-        run: npm test
-
-      # 5. Build pannum
-      - name: Build Project
-        run: npm run build
-
-      # 6. GitHub Pages ku deploy pannum
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+      - name: Deploy to Render
+        run: curl ${{ secrets.RENDER_DEPLOY_HOOK }}
